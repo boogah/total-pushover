@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Total Pushover
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            Jason Cosper

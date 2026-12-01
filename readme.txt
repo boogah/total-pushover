@@ -5,7 +5,7 @@ Tags: pushover, notifications, email, wp_mail
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,7 +79,7 @@ I would prefer not to.
 
 == Changelog ==
 
-= Unreleased =
+= 1.2.1 =
 * Fixed: emails were sent normally in addition to being pushed. Mail is now intercepted with `pre_wp_mail`, so it goes only to Pushover.
 * `wp_mail()` now returns true when Pushover accepts the message and false when it fails.
 * Tested up to WordPress 7.2.
