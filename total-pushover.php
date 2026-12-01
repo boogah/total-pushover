@@ -17,24 +17,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_filter( 'wp_mail', 'wp_pushover_intercept_mail', 10, 1 );
+add_filter( 'pre_wp_mail', 'wp_pushover_intercept_mail', 10, 2 );
 
 /**
  * Intercept wp_mail and redirect the email to Pushover.
  *
- * @param array $atts {
+ * Hooked to `pre_wp_mail`, the only filter that can stop wp_mail() from
+ * sending. (Returning false from the `wp_mail` filter does not suppress
+ * delivery; core falls back to the original arguments.)
+ *
+ * @param null|bool $return Short-circuit value from earlier callbacks.
+ * @param array     $atts {
  *     Array of email arguments.
  *     @type string $subject Email subject.
  *     @type string $message Email message.
  * }
- * @return array|false Original args if Pushover credentials not set, false to suppress the email.
+ * @return null|bool Null to let wp_mail() send normally (no Pushover credentials),
+ *                   true if Pushover accepted the message, false if it failed.
  */
-function wp_pushover_intercept_mail( $atts ) {
+function wp_pushover_intercept_mail( $return, $atts ) {
+	// Respect another plugin that already short-circuited wp_mail().
+	if ( null !== $return ) {
+		return $return;
+	}
+
 	$pushover_token = defined( 'PUSHOVER_API_TOKEN' ) ? PUSHOVER_API_TOKEN : '';
 	$pushover_user  = defined( 'PUSHOVER_USER_KEY' ) ? PUSHOVER_USER_KEY : '';
 
 	if ( empty( $pushover_token ) || empty( $pushover_user ) ) {
-		return $atts;
+		return $return;
 	}
 
 	$body = array(
@@ -51,11 +62,15 @@ function wp_pushover_intercept_mail( $atts ) {
 
 	if ( is_wp_error( $response ) ) {
 		error_log( 'Pushover notification failed: ' . $response->get_error_message() );
-	} elseif ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-		error_log( 'Pushover notification failed with HTTP status: ' . wp_remote_retrieve_response_code( $response ) );
+		return false;
 	}
 
-	return false;
+	if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+		error_log( 'Pushover notification failed with HTTP status: ' . wp_remote_retrieve_response_code( $response ) );
+		return false;
+	}
+
+	return true;
 }
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'total_pushover_action_links' );
