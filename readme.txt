@@ -20,7 +20,7 @@ This plugin is especially handy when you don't want to worry about setting up ei
 It is suggested that this plugin only be used on single-user WordPress installs. Everything that your site would usually mail out — including password reset requests for all site users — will be sent to the Pushover account that you've configured.
 
 = Features =
-* Automatically intercepts all `wp_mail` function and redirects the output to Pushover.
+* Intercepts every `wp_mail()` call through the `pre_wp_mail` filter and sends it to Pushover instead of email.
 * Logs errors if the notification fails to be sent to Pushover.
 * Configuration via constants in `wp-config.php`.
 
@@ -78,6 +78,11 @@ This plugin was created and — continues to be maintained — for totally selfi
 I would prefer not to.
 
 == Changelog ==
+
+= Unreleased =
+* Fixed: emails were sent normally in addition to being pushed. Mail is now intercepted with `pre_wp_mail`, so it goes only to Pushover.
+* `wp_mail()` now returns true when Pushover accepts the message and false when it fails.
+* Tested up to WordPress 7.2.
 
 = 1.2.0 =
 * Added nonce verification and capability check to the test message action to prevent CSRF.
